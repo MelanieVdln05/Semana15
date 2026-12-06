@@ -1,27 +1,27 @@
-1. Instalación de paquetes
+# 1. Instalación de paquetes
 install.packages("mice")
 install.packages("ggmice")
 install.packages("rio")
 install.packages("gtsummary")
 install.packages("tidyverse")
 
-2. Cargar librerías
+# 2. Cargar librerías
 library(mice)
 library(tidyverse)
 library(rio)
 library(ggmice)
 library(gtsummary)
 
-3. Cargar los datos
+# 3. Cargar los datos
 data_sm <- import("s14_glucosa_circun.csv")
 
-4. Vistazo a los datos
+# 4. Vistazo a los datos
 head(data_sm)
 
-5. Ubicar los valores perdidos
+# 5. Ubicar los valores perdidos
 colSums(is.na(data_sm))
 
-6. Mapa de calor de datos perdidos
+# 6. Mapa de calor de datos perdidos
 data_sm |>
   select(
     edad,
@@ -39,7 +39,7 @@ data_sm |>
     rotate = TRUE
   )
 
-7. Comparación de participantes con y sin valores perdidos
+# 7. Comparación de participantes con y sin valores perdidos
 tabla_glucosa = data_sm |> 
   dplyr::select(
     edad,
@@ -103,7 +103,7 @@ tabla <- tbl_merge(
 
 tabla
 
-8. Seleccionar variables y convertir a factor
+# 8. Seleccionar variables y convertir a factor
 input_data =
   data_sm |>
   dplyr::select(
@@ -119,10 +119,10 @@ input_data =
   ) |> 
   mutate(sindrom_metabolico = as.factor(sindrom_metabolico))
 
-9. Ver el orden de las variables
+# 9. Ver el orden de las variables
 names(input_data)
 
-10. Imputación múltiple con mice()
+# 10. Imputación múltiple con mice()
 data_imputada =
   mice(
     input_data,
@@ -144,22 +144,22 @@ data_imputada =
 
 data_imputada
 
-11. Boxplot de glucosa (observado vs. imputado)
+# 11. Boxplot de glucosa (observado vs. imputado)
 ggmice(data_imputada, aes(x = .imp, y = glucosa)) +
   geom_jitter(height = 0, width = 0.25) +
   geom_boxplot(width = 0.5, size = 1, alpha = 0.55, outlier.shape = NA) +
   labs(x = "Imputation number")
 
-12. Boxplot de IMC (observado vs. imputado)
+# 12. Boxplot de IMC (observado vs. imputado)
 ggmice(data_imputada, aes(x = .imp, y = imc)) +
   geom_jitter(height = 0, width = 0.25) +
   geom_boxplot(width = 0.5, size = 1, alpha = 0.55, outlier.shape = NA) +
   labs(x = "Imputation number")
 
-13. Versión "long" de los datos imputados
+# 13. Versión "long" de los datos imputados
 data_imputada_l <- complete(data_imputada, "long", include = TRUE)
 
-14. Tabla de proporciones (síndrome metabólico observado vs. imputado)
+# 14. Tabla de proporciones (síndrome metabólico observado vs. imputado)
 data_imputada_l <- data_imputada_l %>% 
   mutate(imputed = .imp > 0,
          imputed = factor(imputed,
@@ -170,7 +170,7 @@ prop.table(table(data_imputada_l$sindrom_metabolico,
                  data_imputada_l$imputed),
            margin = 2)
 
-15. Regresión logística multivariada con datos imputados
+# 15. Regresión logística multivariada con datos imputados
 tabla_multi <-
   data_imputada |> 
   with(glm(sindrom_metabolico ~ edad + sexo + circun_cintura + 
